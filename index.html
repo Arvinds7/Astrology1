@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Astrology Pro</title>
+<title>AI Astrology Pro</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500&display=swap');
 
@@ -469,7 +469,7 @@ h1 {
 
 <!-- ─── NAV ─── -->
 <nav>
-  <div class="nav-logo" onclick="location.reload()">Astrology Pro</div>
+  <div class="nav-logo" onclick="location.reload()">AI Astrology Pro</div>
   <div class="nav-links">
     <a href="#" class="active" onclick="showSection('home')">Home</a>
     <a href="#" onclick="showSection('chat')">AI Chat</a>
@@ -526,7 +526,7 @@ h1 {
   <div class="hero-section" id="heroSection">
     <div class="badge">Powered by Artificial Intelligence</div>
     <h1>Discover<br>Your<br>Destiny</h1>
-    <p class="hero-desc">Unlock the ancient wisdom of the stars with generated personalized birth charts, planetary insights, and cosmic guidance tailored to your unique soul journey.</p>
+    <p class="hero-desc">Unlock the ancient wisdom of the stars with AI-generated personalized birth charts, planetary insights, and cosmic guidance tailored to your unique soul journey.</p>
     <button class="cta-btn" onclick="startReading()">✦ Start Reading</button>
     <div class="zodiac-strip">
       <span>Aries</span><span>Taurus</span><span>Gemini</span><span>Cancer</span>
@@ -549,14 +549,14 @@ h1 {
       <div class="chat-avatar">🔮</div>
       <div class="chat-header-text">
         <h3>Cosmic Guide</h3>
-        <p>Online • Ready to help</p>
+        <p>Online • Astrology Only</p>
       </div>
       <div class="online-dot"></div>
     </div>
 
     <div class="chat-messages" id="chatMessages">
       <div class="msg bot">
-        <div class="bubble">Welcome, seeker! ✨ I'm your cosmic guide. Ask me about your horoscope, zodiac sign, birth chart, or any astrology question you have!</div>
+        <div class="bubble">Welcome, seeker! ✨ I'm your astrology guide. I can only answer questions about horoscopes, zodiac signs, birth charts, planets, and cosmic wisdom. Ask me anything astrology-related! 🔮</div>
       </div>
     </div>
 
@@ -572,7 +572,7 @@ h1 {
     </div>
 
     <div class="chat-input-row">
-      <input type="text" id="chatInput" placeholder="Ask about the stars..." autocomplete="off">
+      <input type="text" id="chatInput" placeholder="Ask about astrology..." autocomplete="off">
       <button id="sendBtn" onclick="sendMsg()">➤</button>
     </div>
   </div>
@@ -719,10 +719,9 @@ h1 {
 })();
 
 /* ─── AUTH SYSTEM ─── */
-let currentAuthMode = 'signup'; // Default to signup
+let currentAuthMode = 'signup';
 let currentUser = null;
 
-// Check if user is already logged in from localStorage
 (function() {
   const saved = localStorage.getItem('astro_user');
   if (saved) {
@@ -781,24 +780,21 @@ function submitAuth() {
     return;
   }
 
-  // Get existing users from localStorage
   let users = {};
   try {
     users = JSON.parse(localStorage.getItem('astro_users') || '{}');
   } catch(e) {}
 
   if (currentAuthMode === 'signup') {
-    // Check if email already exists
     if (users[email]) {
       errorEl.textContent = '⚠ An account with this email already exists. Please login.';
       errorEl.style.display = 'block';
       return;
     }
     
-    // Save new user
     users[email] = {
       name: name,
-      password: btoa(password), // Simple encoding (not secure for production)
+      password: btoa(password),
       created: Date.now()
     };
     localStorage.setItem('astro_users', JSON.stringify(users));
@@ -809,7 +805,6 @@ function submitAuth() {
       avatar: '🔮'
     };
   } else {
-    // Login
     const user = users[email];
     if (!user || user.password !== btoa(password)) {
       errorEl.textContent = '⚠ Invalid email or password.';
@@ -824,13 +819,11 @@ function submitAuth() {
     };
   }
 
-  // Save session
   localStorage.setItem('astro_user', JSON.stringify(currentUser));
   
   updateUI();
   closeAuth();
   
-  // If they clicked start reading, now open chat
   if (window.pendingStart) {
     window.pendingStart = false;
     startChat();
@@ -859,20 +852,17 @@ function logout() {
   location.reload();
 }
 
-// Close dropdown when clicking outside
 document.addEventListener('click', function(e) {
   if (!e.target.closest('.user-avatar')) {
     document.getElementById('userDropdown').classList.remove('show');
   }
 });
 
-/* ─── START READING - Requires Login/Signup ─── */
+/* ─── START READING ─── */
 function startReading() {
   if (currentUser) {
-    // User is logged in, open chat
     startChat();
   } else {
-    // User is not logged in, show signup modal
     window.pendingStart = true;
     openAuth('signup');
   }
@@ -880,7 +870,6 @@ function startReading() {
 
 /* ─── SECTION NAVIGATION ─── */
 function showSection(section) {
-  // Update active nav link
   document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
   if (event && event.target) event.target.classList.add('active');
 
@@ -920,7 +909,7 @@ function showSection(section) {
   }
 }
 
-/* ─── CHAT ─── */
+/* ─── CHAT - ASTROLOGY ONLY ─── */
 const API_KEY = 'zk_live_a7VKafejdCsCa0g5gsZv_SL7g_Mhh0HA';
 const API_URL = 'https://zoroai.online/api/public/v1/chat';
 
@@ -930,8 +919,18 @@ const chatInput   = document.getElementById('chatInput');
 const sendBtn     = document.getElementById('sendBtn');
 const typingDots  = document.getElementById('typingDots');
 
+// ASTROLOGY-ONLY SYSTEM PROMPT - Strictly limits to astrology
+const ASTROLOGY_SYSTEM_PROMPT = `You are an expert astrology AI assistant. You ONLY answer questions about astrology topics including: horoscopes, zodiac signs, birth charts, planetary positions, houses, nakshatras, compatibility, numerology, gemstones, and cosmic wisdom.
+
+IMPORTANT RULES:
+1. ONLY answer astrology-related questions
+2. If a user asks about ANYTHING non-astrology (like coding, math, cooking, sports, politics, general knowledge, etc.), politely refuse and say: "I can only answer astrology-related questions. Please ask me about zodiac signs, horoscopes, birth charts, or other cosmic topics! 🔮"
+3. Be mystical, warm, and concise
+4. Use occasional star emojis
+5. Never break character as an astrology guide`;
+
 let history = [
-  { role:'system', content:'You are an expert astrology AI. Answer horoscope, zodiac, birth chart, and planetary questions. Be mystical, warm, and concise. Use occasional star emojis.' }
+  { role:'system', content: ASTROLOGY_SYSTEM_PROMPT }
 ];
 let chatStarted = false;
 
@@ -992,7 +991,8 @@ async function sendMsg(msg) {
     });
     if (!res.ok) throw new Error(res.status);
     const data = await res.json();
-    const reply = data.choices?.[0]?.message?.content || data.response || '✨ The stars are aligning — please try again.';
+    let reply = data.choices?.[0]?.message?.content || data.response || '✨ The stars are aligning — please try again.';
+    
     typingDots.classList.remove('show');
     addMsg(reply, 'bot');
     history.push({ role:'assistant', content:reply });
